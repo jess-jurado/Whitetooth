@@ -12,3 +12,19 @@
 
 .backup-status{padding:0 24px 18px}
 .backup-status p{font-size:12px}
+
+.appointment-patient-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.appointment-patient-heading .text-button{font-size:12px}
+.appointment-patient-search{position:relative;margin-bottom:17px}
+.appointment-patient-input{position:relative}
+.appointment-patient-input svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#688978;pointer-events:none}
+.appointment-patient-input input{padding-left:34px}
+.appointment-patient-results{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:2;background:#fff;border:1px solid #dfe7df;border-radius:8px;box-shadow:0 6px 16px #2b3d2c19}
+.appointment-patient-results ul{max-height:180px;overflow:auto;padding:4px;margin:0;list-style:none}
+.appointment-patient-results ul:empty{display:none}
+.appointment-patient-results li{padding:7px 10px;border-radius:5px;cursor:pointer}
+.appointment-patient-results li.highlighted,.appointment-patient-results li[aria-selected=true]{background:#e8f3ec}
+.appointment-patient-results li strong{font-size:13px}
+.appointment-patient-results>p{padding:8px 12px;font-size:12px}
+.appointment-patient-selected{display:flex;align-items:center;gap:6px;margin-top:5px;color:#39775e;font-size:11px}
+.appointment-patient-title{margin-bottom:16px}
