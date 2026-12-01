@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, JSON, Boolean
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, JSON, Boolean, UniqueConstraint
 from backend.database import Base
 
 def now():
@@ -93,6 +93,23 @@ class Invoice(Base):
     budget_id = Column(Integer, ForeignKey('budgets.id'), unique=True, nullable=False)
     total_cents = Column(Integer, nullable=False)
     created_at = Column(String(30), default=now)
+
+class FiscalDemoRecord(Base):
+    __tablename__ = 'fiscal_demo_records'
+    __table_args__ = (UniqueConstraint('year', 'serial'),)
+
+    id = Column(Integer, primary_key=True)
+    invoice_id = Column(Integer, ForeignKey('invoices.id'), nullable=False, unique=True)
+    year = Column(Integer, nullable=False)
+    serial = Column(Integer, nullable=False)
+    number = Column(String(60), nullable=False, unique=True)
+    tax_treatment = Column(String(20), nullable=False)
+    payload = Column(JSON, nullable=False)
+    digest = Column(String(64), nullable=False)
+    previous_id = Column(Integer, ForeignKey('fiscal_demo_records.id'), unique=True)
+    qr_url = Column(Text, nullable=False)
+    xml = Column(Text, nullable=False)
+
 
 class Payment(Base):
     __tablename__ = 'payments'

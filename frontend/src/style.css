@@ -28,3 +28,9 @@
 .appointment-patient-results>p{padding:8px 12px;font-size:12px}
 .appointment-patient-selected{display:flex;align-items:center;gap:6px;margin-top:5px;color:#39775e;font-size:11px}
 .appointment-patient-title{margin-bottom:16px}
+
+.fiscal-demo-panel{display:grid;gap:14px;padding:20px 24px;border-top:1px solid #e1ece4;background:#f8fbf8}
+.fiscal-demo-panel h3{margin:0 0 4px}
+.fiscal-demo-panel p{font-size:12px}
+.fiscal-demo-panel>form,.fiscal-demo-panel .actions{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.fiscal-demo-panel label{margin:0}

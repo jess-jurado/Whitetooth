@@ -87,6 +87,10 @@ class AppointmentReschedule(AppointmentStart):
 class AppointmentState(Strict):
     status: Literal['Confirmada','En espera','Completada','Cancelada']
 
+class FiscalDemoIn(Strict):
+    tax_treatment: Literal['exenta-e1', 'sujeta-21']
+
+
 class PaymentIn(Strict):
     amount_cents: int = Field(gt=0, le=10000000)
     method: Literal['Tarjeta','Efectivo','Transferencia','Bizum','Financiación']

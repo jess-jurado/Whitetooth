@@ -73,9 +73,13 @@ En macOS o Linux con SQLite en disco, inicia la aplicación con `DENTALIS_BACKUP
 
 Opcionalmente, configura `DENTALIS_BACKUP_NETWORK_DIR` con la ruta absoluta de una carpeta privada ya montada y con permiso de escritura. La copia local se crea primero. Si la red falla, se vuelve a intentar replicar la última copia en la siguiente comprobación. Administración muestra la última copia y su estado de réplica. Los ZIP se guardan sin cifrado propio. Protege el almacenamiento local y la carpeta de red. La demo local se puede probar sin configurar una carpeta externa.
 
-## Facturación fiscal
+## Factura de prueba con QR
 
-Whitetooth aporta un flujo de numeración y rectificativas para revisar. El código de esa rama usa importes de punto flotante y carece de generación de registros de facturación encadenados y de QR tributario. Dentalis mantiene los documentos internos de cobro mientras se diseña la emisión fiscal. Queda por definir la modalidad, la numeración y los datos del emisor y diseñar el registro fiscal, el flujo de rectificaciones y las pruebas correspondientes. [Requisitos de los sistemas de facturación de la AEAT](https://sede.agenciatributaria.gob.es/Sede/procedimientos/IZ86.shtml)
+Con `DENTALIS_DEMO=1`, administración y recepción pueden generar una factura completa F1 de prueba desde **Pacientes → ficha → Cobros**. Primero debe existir un documento interno de cobro. Elige el supuesto de IVA (exento E1 o sujeto al 21 %). El importe del documento se toma como total, con IVA incluido cuando procede. El PDF y el XML usan identidades y direcciones de demostración.
+
+Se asigna un número correlativo de la serie `PRUEBA` por año de expedición (Europe/Madrid). Cada registro conserva los datos de emisión, la huella SHA-256 y su referencia al registro anterior, incluso si cambia el año. El QR de 35 mm con corrección M usa el servicio de cotejo de pruebas de la AEAT. El mismo documento de cobro solo puede tener una factura de prueba. Descargar el PDF o el XML no consume otro número.
+
+Esta pantalla genera documentos sin validez fiscal y no transmite registros. La puesta en producción requiere datos del emisor y destinatario, tratamiento tributario por operación, rectificaciones y anulaciones, remisión autenticada y gestión de respuestas y reintentos, validación en el entorno de la AEAT y la declaración responsable aplicable. [Información técnica de la AEAT](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica.html)
 
 ## Arquitectura
 
