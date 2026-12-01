@@ -45,7 +45,7 @@ En desarrollo, ejecutar también `npm --prefix frontend run dev`: Vite reenvía 
 2. Seleccionar varias piezas FDI y superficies en Odontograma. Registrar un diagnóstico independiente del plan de tratamiento.
 3. Crear un presupuesto desde Presupuestos. Volver al odontograma, elegir piezas y añadir una línea de catálogo. El precio corresponde a toda la línea, no se multiplica por las piezas.
 4. En Presupuestos, acepta cada línea o usa **Aceptar líneas pendientes**. Continúa con **En curso → Realizado**. Comprobar los cambios en odontograma e historial. También se puede cancelar antes de realizar; los estados terminales no se reabren.
-5. Descargar el presupuesto PDF. Las líneas canceladas se muestran pero no suman al total vigente.
+5. Descargar el presupuesto PDF. Incluye la fecha, los conceptos, las piezas FDI, las caras y el estado. Las líneas canceladas se muestran pero no suman al total. Puedes indicar la validez impresa con `DENTALIS_BUDGET_VALIDITY_DAYS` (30 días en la demo por defecto).
 6. Con todas las líneas realizadas o canceladas y al menos una realizada, emitir el documento interno de cobro. El presupuesto queda cerrado. En Cobros, registrar pagos parciales hasta liquidarlo.
 7. Añadir una cita. Se impiden solapamientos de paciente, gabinete o profesional; se permiten citas adyacentes.
 8. Subir un PDF, PNG o JPEG ficticio a Documentos y descargarlo con sesión clínica.
