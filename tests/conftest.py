@@ -1,5 +1,6 @@
 import os
 import tempfile
+from datetime import date
 import pytest
 os.environ['DENTALIS_STORAGE']=tempfile.mkdtemp(prefix='dentalis-test-')
 os.environ['DENTALIS_ADMIN_PASSWORD']='Pruebas-Dentalis-2026'
@@ -9,8 +10,16 @@ from backend.main import app
 from backend.database import Base, engine
 from backend.routes.api import login_attempts
 
+class DemoSeedDate(date):
+    @classmethod
+    def today(cls):
+        return cls(2026, 11, 27)
+
+
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    # Keep seeded appointments separate from dates explicitly used in tests.
+    monkeypatch.setattr('backend.services.seed.date', DemoSeedDate)
     Base.metadata.drop_all(engine)
     login_attempts.clear()
     with TestClient(app) as c:

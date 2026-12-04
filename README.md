@@ -39,13 +39,21 @@ npm --prefix frontend run build
 
 En desarrollo, ejecutar también `npm --prefix frontend run dev`: Vite reenvía `/api` al backend en 8000. La versión compilada se sirve directamente desde FastAPI. API interactiva en `/docs`.
 
+## Flujo de atención
+
+La ficha abre en **Atención**, con accesos a exploración, plan y aceptación, tratamiento y cobro. Los pendientes se calculan con los estados registrados y los saldos; no representan una evaluación clínica. Recepción ve los accesos económicos, sin acciones de diagnóstico.
+
+El menú **Catálogo** contiene tratamientos y tarifas de referencia; **Caja** agrupa los movimientos diarios. Los pagos de una persona permanecen en la pestaña **Cobros** de su ficha.
+
+Al añadir un tratamiento desde un presupuesto, ese presupuesto queda preseleccionado. Los presupuestos con documento de cobro emitido no ofrecen añadir líneas. Si el odontograma no tiene ningún presupuesto abierto, el flujo crea primero uno y continúa con el formulario de tratamiento conservando las piezas seleccionadas. Al emitir el documento de cobro, la ficha abre Cobros.
+
 ## Recorrido de demostración
 
 1. Iniciar sesión y abrir Lucía Martín Demo en Pacientes.
 2. Seleccionar varias piezas FDI y superficies en Odontograma. Registrar un diagnóstico independiente del plan de tratamiento.
 3. Crear un presupuesto desde Presupuestos. Volver al odontograma, elegir piezas y añadir una línea de catálogo. El precio corresponde a toda la línea, no se multiplica por las piezas.
 4. En Presupuestos, acepta cada línea o usa **Aceptar líneas pendientes**. Continúa con **En curso → Realizado**. Comprobar los cambios en odontograma e historial. También se puede cancelar antes de realizar; los estados terminales no se reabren.
-5. Descargar el presupuesto PDF. Las líneas canceladas se muestran pero no suman al total vigente.
+5. Descargar el presupuesto PDF. Incluye la fecha, los conceptos, las piezas FDI, las caras y el estado. Las líneas canceladas se muestran pero no suman al total. Puedes indicar la validez impresa con `DENTALIS_BUDGET_VALIDITY_DAYS` (30 días en la demo por defecto).
 6. Con todas las líneas realizadas o canceladas y al menos una realizada, emitir el documento interno de cobro. El presupuesto queda cerrado. En Cobros, registrar pagos parciales hasta liquidarlo.
 7. Añadir una cita. Se impiden solapamientos de paciente, gabinete o profesional; se permiten citas adyacentes.
 8. Subir un PDF, PNG o JPEG ficticio a Documentos y descargarlo con sesión clínica.
@@ -73,9 +81,13 @@ En macOS o Linux con SQLite en disco, inicia la aplicación con `DENTALIS_BACKUP
 
 Opcionalmente, configura `DENTALIS_BACKUP_NETWORK_DIR` con la ruta absoluta de una carpeta privada ya montada y con permiso de escritura. La copia local se crea primero. Si la red falla, se vuelve a intentar replicar la última copia en la siguiente comprobación. Administración muestra la última copia y su estado de réplica. Los ZIP se guardan sin cifrado propio. Protege el almacenamiento local y la carpeta de red. La demo local se puede probar sin configurar una carpeta externa.
 
-## Facturación fiscal
+## Factura de prueba con QR
 
-Whitetooth aporta un flujo de numeración y rectificativas para revisar. El código de esa rama usa importes de punto flotante y carece de generación de registros de facturación encadenados y de QR tributario. Dentalis mantiene los documentos internos de cobro mientras se diseña la emisión fiscal. Queda por definir la modalidad, la numeración y los datos del emisor y diseñar el registro fiscal, el flujo de rectificaciones y las pruebas correspondientes. [Requisitos de los sistemas de facturación de la AEAT](https://sede.agenciatributaria.gob.es/Sede/procedimientos/IZ86.shtml)
+Con `DENTALIS_DEMO=1`, administración y recepción pueden generar una factura completa F1 de prueba desde **Pacientes → ficha → Cobros**. Primero debe existir un documento interno de cobro. Elige el supuesto de IVA (exento E1 o sujeto al 21 %). El importe del documento se toma como total, con IVA incluido cuando procede. El PDF y el XML usan identidades y direcciones de demostración.
+
+Se asigna un número correlativo de la serie `PRUEBA` por año de expedición (Europe/Madrid). Cada registro conserva los datos de emisión, la huella SHA-256 y su referencia al registro anterior, incluso si cambia el año. El QR de 35 mm con corrección M usa el servicio de cotejo de pruebas de la AEAT. El mismo documento de cobro solo puede tener una factura de prueba. Descargar el PDF o el XML no consume otro número.
+
+Esta pantalla genera documentos sin validez fiscal y no transmite registros. La puesta en producción requiere datos del emisor y destinatario, tratamiento tributario por operación, rectificaciones y anulaciones, remisión autenticada y gestión de respuestas y reintentos, validación en el entorno de la AEAT y la declaración responsable aplicable. [Información técnica de la AEAT](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica.html)
 
 ## Arquitectura
 

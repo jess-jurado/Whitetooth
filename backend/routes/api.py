@@ -8,7 +8,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, File
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
@@ -16,10 +16,12 @@ from sqlalchemy import func, update
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from backend.database import get_db, STORAGE, engine
-from backend.models.entities import User, LoginSession, Patient, Catalog, Budget, Treatment, ClinicalEntry, Appointment, Invoice, Payment, Document, Audit, Room
-from backend.schemas import LoginIn, UserIn, PatientIn, CatalogIn, BudgetIn, TreatmentIn, StateIn, EntryIn, AppointmentIn, AppointmentReschedule, AppointmentState, PaymentIn, RoomIn, AcceptBudgetIn
+from backend.models.entities import User, LoginSession, Patient, Catalog, Budget, Treatment, ClinicalEntry, Appointment, Invoice, Payment, Document, Audit, Room, FiscalDemoRecord
+from backend.schemas import LoginIn, UserIn, PatientIn, CatalogIn, BudgetIn, TreatmentIn, StateIn, EntryIn, AppointmentIn, AppointmentReschedule, AppointmentState, PaymentIn, RoomIn, AcceptBudgetIn, FiscalDemoIn
 from backend.services.security import current_user, require, audit, hash_password, verify_password, token_hash
 from backend.services.pdf import budget_pdf
+from backend.services.fiscal_demo import ACCESS_ROLES, fiscal_demo_enabled, update_demo_register
+from backend.services.fiscal_pdf import invoice_demo_pdf
 from backend.services.backup import snapshot
 from backend.services.reminders import prepare_reminder
 from backend.services.scheduled_backup import backup_status
@@ -134,6 +136,12 @@ def patient_detail(id:int,user=Depends(current_user),db:Session=Depends(get_db))
     result['documents']=[obj(d) for d in db.query(Document).filter_by(patient_id=id)] if user.role!='recepcion' else []
     invoices=db.query(Invoice).join(Budget).filter(Budget.patient_id==id).all()
     result['invoices']=[dict(obj(i),payments=[obj(p) for p in db.query(Payment).filter_by(invoice_id=i.id)]) for i in invoices]
+    result['fiscal_demo_enabled'] = fiscal_demo_enabled() and user.role in ACCESS_ROLES
+    if result['fiscal_demo_enabled'] and invoices:
+        records = db.query(FiscalDemoRecord).filter(FiscalDemoRecord.invoice_id.in_([i.id for i in invoices]))
+        by_invoice = {record.invoice_id: fiscal_summary(record) for record in records}
+        for item in result['invoices']:
+            item['fiscal_demo'] = by_invoice.get(item['id'])
     if user.role=='recepcion':
         result['patient']['allergies']=''
         for b in result['budgets']:
@@ -242,6 +250,54 @@ def invoice(id:int,user=Depends(current_user),db:Session=Depends(get_db)):
     row=Invoice(budget_id=id,total_cents=sum(t.price_cents for t in lines if t.status=='Realizado'))
     db.add(row); db.flush(); audit(db,user,'issue_demo_invoice','invoice',row.id); db.commit()
     return obj(row)
+
+def require_fiscal_demo(user):
+    if not fiscal_demo_enabled():
+        raise HTTPException(404, 'Facturación de prueba desactivada')
+    require(user, *ACCESS_ROLES)
+
+
+def fiscal_summary(record):
+    return {'number': record.number, 'date': record.payload['date'], 'tax_treatment': record.tax_treatment}
+
+
+@router.post('/invoices/{id}/fiscal-demo')
+def create_fiscal_record(id: int, data: FiscalDemoIn, user=Depends(current_user), db: Session=Depends(get_db)):
+    require_fiscal_demo(user)
+    # Serialize the single issuer's numbering and hash chain across all documents.
+    coordinator = db.query(User.id).order_by(User.id).first()
+    lock(db, User, coordinator.id)
+    invoice = get(db, Invoice, id)
+    record = db.query(FiscalDemoRecord).filter_by(invoice_id=id).first()
+    if record:
+        if record.tax_treatment != data.tax_treatment:
+            raise HTTPException(409, 'El registro de prueba ya está generado con otro tratamiento de IVA')
+        return fiscal_summary(record)
+    if not 0 < invoice.total_cents < 100_000_000_000:
+        raise HTTPException(422, 'El documento necesita un importe positivo dentro del rango de la demo')
+    record = update_demo_register(db, invoice, data.tax_treatment)
+    db.add(record)
+    db.flush()
+    audit(db, user, 'generate_fiscal_demo', 'invoice', invoice.id, {'number': record.number})
+    db.commit()
+    return fiscal_summary(record)
+
+
+@router.get('/invoices/{id}/fiscal-demo/{format}')
+def export_fiscal_record(id: int, format: Literal['pdf', 'xml'], user=Depends(current_user), db: Session=Depends(get_db)):
+    require_fiscal_demo(user)
+    record = db.query(FiscalDemoRecord).filter_by(invoice_id=id).first()
+    if not record:
+        raise HTTPException(404, 'El registro de prueba aún no existe')
+    if format == 'pdf':
+        content, media = invoice_demo_pdf(record), 'application/pdf'
+    else:
+        content, media = record.xml, 'application/xml'
+    audit(db, user, 'export_fiscal_demo', 'invoice', id, {'format': format})
+    db.commit()
+    return Response(content, media_type=media,
+                    headers={'Content-Disposition': f'attachment; filename="{record.number}.{format}"'})
+
 
 @router.post('/invoices/{id}/payments')
 def payment(id:int,data:PaymentIn,user=Depends(current_user),db:Session=Depends(get_db)):
