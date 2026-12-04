@@ -34,3 +34,17 @@
 .fiscal-demo-panel p{font-size:12px}
 .fiscal-demo-panel>form,.fiscal-demo-panel .actions{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .fiscal-demo-panel label{margin:0}
+
+.workflow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 24px 24px}
+.workflow-step{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:18px;background:#f5f9f6;color:#244b40;border:1px solid #dce8df;white-space:normal}
+.workflow-step:hover{background:#e8f3ec}
+.workflow-step small{font-weight:400;line-height:1.5;color:#536b61}
+.workflow-number{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#dfede5;font-size:12px}
+.workflow-task{display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 24px;background:white;color:#244b40;text-align:left;border-top:1px solid #e1ece4;border-radius:0;white-space:normal}
+.workflow-task:hover{background:#f5f9f6}
+.workflow-task small{display:block;margin-top:5px;font-weight:400;color:#536b61}
+.workflow-empty{padding:0 24px 24px}
+.workflow-empty p{margin-bottom:14px}
+.workflow-step:focus-visible,.workflow-task:focus-visible{outline:3px solid #196a59;outline-offset:2px}
+@media(max-width:1000px){.workflow-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.workflow-steps{grid-template-columns:1fr}.patient-workflow .panel-heading{align-items:flex-start;flex-direction:column;gap:12px}}

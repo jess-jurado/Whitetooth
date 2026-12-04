@@ -39,6 +39,14 @@ npm --prefix frontend run build
 
 En desarrollo, ejecutar también `npm --prefix frontend run dev`: Vite reenvía `/api` al backend en 8000. La versión compilada se sirve directamente desde FastAPI. API interactiva en `/docs`.
 
+## Flujo de atención
+
+La ficha abre en **Atención**, con accesos a exploración, plan y aceptación, tratamiento y cobro. Los pendientes se calculan con los estados registrados y los saldos; no representan una evaluación clínica. Recepción ve los accesos económicos, sin acciones de diagnóstico.
+
+El menú **Catálogo** contiene tratamientos y tarifas de referencia; **Caja** agrupa los movimientos diarios. Los pagos de una persona permanecen en la pestaña **Cobros** de su ficha.
+
+Al añadir un tratamiento desde un presupuesto, ese presupuesto queda preseleccionado. Los presupuestos con documento de cobro emitido no ofrecen añadir líneas. Si el odontograma no tiene ningún presupuesto abierto, el flujo crea primero uno y continúa con el formulario de tratamiento conservando las piezas seleccionadas. Al emitir el documento de cobro, la ficha abre Cobros.
+
 ## Recorrido de demostración
 
 1. Iniciar sesión y abrir Lucía Martín Demo en Pacientes.
